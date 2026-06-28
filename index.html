@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVerse - Seu Catálogo de Filmes</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Firebase SDK (Compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <!-- Cabeçalho -->
+    <div class="topo">
+        <div class="topo-inner">
+            <div class="logo-area">
+                <h1 onclick="location.reload()" style="cursor:pointer">CineVerse</h1>
+            </div>
+
+            <div class="pesquisa-box" id="area-pesquisa" style="display: none;">
+                <input type="text" id="pesquisaInput" placeholder="Pesquisar filme...">
+                <button onclick="pesquisarFilmes()">Pesquisar</button>
+            </div>
+
+            <div class="user-area" id="menu-usuario">
+                <div class="dropdown">
+                    <button class="btn-user" id="btn-minha-conta">👤 Minha Conta</button>
+                    <div class="dropdown-content" id="user-dropdown">
+                        <!-- Preenchido pelo JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="categorias" id="area-categorias" style="display: none;">
+            <a href="#" onclick="filtrarCategoria('Todos')">Todos</a>
+            <a href="#" onclick="filtrarCategoria('Ação')">Ação</a>
+            <a href="#" onclick="filtrarCategoria('Drama')">Drama</a>
+            <a href="#" onclick="filtrarCategoria('Comédia')">Comédia</a>
+            <a href="#" onclick="filtrarCategoria('Animação')">Animação</a>
+            <a href="#" onclick="filtrarCategoria('Aventura')">Aventura</a>
+            <a href="#" onclick="filtrarCategoria('Fantasia')">Fantasia</a>
+            <a href="#" onclick="filtrarCategoria('Ficção Científica')">Ficção Científica</a>
+            <a href="#" onclick="mostrarFavoritos()">❤️ Favoritos</a>
+            <a href="#" onclick="mostrarAssistirDepois()">⏰ Assistir Mais Tarde</a>
+        </div>
+    </div>
+
+    <!-- Modal Login / Cadastro -->
+    <div class="filme-overlay" id="overlayLogin" style="display: none;">
+        <div class="filme-detalhes login-modal">
+            <button class="btn-voltar" onclick="fecharModalLogin()">✖</button>
+            <div class="login-content">
+                <h2 id="modal-titulo">Entrar no CineVerse</h2>
+                
+                <!-- Form Login -->
+                <form id="form-login" onsubmit="realizarLogin(event)">
+                    <input type="email" id="login-email" placeholder="Seu E-mail" required>
+                    <input type="password" id="login-pass" placeholder="Sua Senha" required>
+                    <button type="submit" class="btn-acao-login">Entrar</button>
+                    <p class="switch-form">Não tem conta? <a href="#" onclick="alternarForm('cadastro')">Cadastre-se</a></p>
+                </form>
+
+                <!-- Form Cadastro -->
+                <form id="form-cadastro" onsubmit="realizarCadastro(event)" style="display: none;">
+                    <input type="text" id="cad-nome" placeholder="Nome de Usuário (Apelido)" required>
+                    <input type="email" id="cad-email" placeholder="Seu E-mail" required>
+                    <input type="password" id="cad-pass" placeholder="Crie uma Senha" required>
+                    <button type="submit" class="btn-acao-login">Criar Minha Conta</button>
+                    <p class="switch-form">Já tem conta? <a href="#" onclick="alternarForm('login')">Fazer Login</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layout principal: filmes + sidebar de anúncios -->
+    <div class="layout-principal">
+
+        <!-- Container de Filmes -->
+        <div class="container-filmes" id="containerFilmes">
+            <!-- Os filmes serão inseridos aqui pelo JavaScript -->
+        </div>
+
+        <aside class="sidebar-anuncios">
+            <div class="sidebar-titulo">Parceiros &amp; Ferramentas</div>
+
+            <a class="ad-card ad-github" href="https://github.com" target="_blank" rel="noopener">
+                <span class="ad-logo">🐙</span>
+                <span class="ad-badge">Patrocinado</span>
+                <p class="ad-title">GitHub</p>
+                <p class="ad-desc">Hospede seus projetos, colabore com devs e controle versões.</p>
+                <span class="ad-btn">Acesse grátis</span>
+            </a>
+
+            <a class="ad-card ad-vscode" href="https://code.visualstudio.com" target="_blank" rel="noopener">
+                <span class="ad-logo">💙</span>
+                <span class="ad-badge">Patrocinado</span>
+                <p class="ad-title">VS Code</p>
+                <p class="ad-desc">O editor de código mais popular do mundo. Leve e poderoso.</p>
+                <span class="ad-btn">Baixar grátis</span>
+            </a>
+
+            <a class="ad-card ad-vercel" href="https://vercel.com" target="_blank" rel="noopener">
+                <span class="ad-logo">▲</span>
+                <span class="ad-badge">Patrocinado</span>
+                <p class="ad-title">Vercel</p>
+                <p class="ad-desc">Deploy instantâneo para seus projetos web em um clique.</p>
+                <span class="ad-btn">Deploy agora</span>
+            </a>
+
+            <a class="ad-card ad-figma" href="https://figma.com" target="_blank" rel="noopener">
+                <span class="ad-logo">🎨</span>
+                <span class="ad-badge">Patrocinado</span>
+                <p class="ad-title">Figma</p>
+                <p class="ad-desc">Design colaborativo em tempo real para times modernos.</p>
+                <span class="ad-btn">Usar grátis</span>
+            </a>
+
+            <a class="ad-card ad-netlify" href="https://netlify.com" target="_blank" rel="noopener">
+                <span class="ad-logo">🚀</span>
+                <span class="ad-badge">Patrocinado</span>
+                <p class="ad-title">Netlify</p>
+                <p class="ad-desc">Hospedagem moderna para sites estáticos e serverless.</p>
+                <span class="ad-btn">Começar grátis</span>
+            </a>
+
+            <a class="ad-card ad-nodejs" href="https://nodejs.org" target="_blank" rel="noopener">
+                <span class="ad-logo">🟢</span>
+                <span class="ad-badge">Patrocinado</span>
+                <p class="ad-title">Node.js</p>
+                <p class="ad-desc">Runtime JavaScript para backend rápido e escalável.</p>
+                <span class="ad-btn">Download</span>
+            </a>
+        </aside>
+
+    </div>
+
+    <!-- Mensagem de não encontrado -->
+    <div class="nao-encontrado" id="naoEncontrado" style="display: none;">
+        <div class="nao-box">
+            <h1>Filme não encontrado</h1>
+            <p>Tente pesquisar outro título.</p>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Filme -->
+    <div class="filme-overlay" id="overlay">
+        <div class="filme-detalhes">
+            <button class="btn-voltar" onclick="fecharFilme()">✖</button>
+
+            <div class="media-container" onmouseenter="mostrarTrailerInterno()" onmouseleave="esconderTrailerInterno()">
+                <img id="filmeImagem" alt="Poster do filme">
+                <div id="trailerContainer" class="trailer-box"></div>
+            </div>
+
+            <div class="info-filme">
+                <h1 id="filmeTitulo"></h1>
+                <h2 id="filmeCategoria"></h2>
+                <div class="nota-grande" id="filmeNota"></div>
+
+                <div class="extra-info">
+                    <p id="filmeSinopse"></p>
+                    <p><strong>Ano:</strong> <span id="filmeAno"></span></p>
+                    <p><strong>Diretor:</strong> <span id="filmeDiretor"></span></p>
+                    <p><strong>Elenco:</strong> <span id="filmeElenco"></span></p>
+
+                    <div class="acoes-filme">
+                        <button class="btn-favorito" onclick="curtirFilme(event)" title="Favoritar">❤️</button>
+                        <button class="btn-assistir" onclick="assistirDepois(event)" title="Assistir depois">⏰</button>
+                    </div>
+                </div>
+
+                <!-- SEÇÃO DE COMENTÁRIOS -->
+                <div class="secao-comentarios">
+                    <h3>Comentários da Comunidade</h3>
+                    <div id="comentario-input-area">
+                        <!-- JS preenche aqui -->
+                    </div>
+                    <div id="comentarios-lista">
+                        <!-- JS preenche aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="movies_data.js"></script>
+    <script src="script.js"></script>
+    <script src="chatbot.js"></script>
+</body>
+</html>
